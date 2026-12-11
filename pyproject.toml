@@ -1,0 +1,10 @@
+[project]
+name = "jobwatch"
+version = "0.1.0"
+description = "Read LinkedIn job-alert emails from Gmail over IMAP and store new jobs in SQLite."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "python-dotenv>=1.2.4",
+]
