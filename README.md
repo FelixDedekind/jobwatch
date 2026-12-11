@@ -39,6 +39,13 @@ Scoring jobs with an LLM and sending push notifications are planned, not built.
 
    `.env` is gitignored and must never be committed.
 
+4. **Make sure the Gmail label exists.** The label in `GMAIL_LABEL` must already
+   exist in Gmail and have mail in it; the script does not create it and exits
+   with `Gmail label '...' not found` if it is missing. In Gmail, create the
+   label, then add a filter (Settings -> Filters -> Create a new filter) with
+   `from:jobalerts-noreply@linkedin.com` and the action "Apply the label". Use
+   `GMAIL_LABEL=INBOX` to read straight from the inbox instead.
+
 ## Running it
 
 ```sh

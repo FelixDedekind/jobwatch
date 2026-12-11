@@ -67,35 +67,60 @@ def html_body(msg: Message) -> str:
 
 
 def parse_jobs(html: str) -> list[dict]:
-    """Collect job IDs and the link texts around them.
+    """Collect job id, title and company/location from an alert email.
 
-    Each job usually has several links (logo, title, company), so all texts
-    for one ID are gathered; the first one is normally the job title.
+    Each job appears as three links to the same job id: the company logo
+    (no text), a wrapper link holding a small table, and — nested inside that
+    wrapper — the title link itself. The wrapper also holds a paragraph with
+    "Company · Location". So the title is the link that has no link inside it,
+    and the company/location lines are the wrapper's remaining text.
+
+    If LinkedIn changes the layout and no nested title link is found, fall back
+    to using the link texts in document order rather than returning nothing.
     """
     soup = BeautifulSoup(html, "html.parser")
-    texts: dict[str, list[str]] = {}
+
+    anchors: dict[str, list] = {}
     for a in soup.find_all("a", href=True):
         m = JOB_ID_RE.search(a["href"])
-        if not m:
-            continue
-        job_id = m.group(1)
-        bucket = texts.setdefault(job_id, [])
-        text = a.get_text(" ", strip=True)
-        if text and text not in bucket:
-            bucket.append(text)
+        if m:
+            anchors.setdefault(m.group(1), []).append(a)
 
     jobs = []
-    for job_id, parts in texts.items():
+    for job_id, links in anchors.items():
+        title = ""
+        details = ""
+
+        # Innermost link = the title.
+        for a in links:
+            if a.find("a") is None:
+                text = a.get_text(" ", strip=True)
+                if text:
+                    title = text
+                    break
+
+        # Wrapper link = title plus the "Company · Location" line(s).
+        for a in links:
+            if a.find("a") is not None:
+                extra = [s for s in a.stripped_strings if s and s != title]
+                if extra:
+                    details = " | ".join(dict.fromkeys(extra))
+                    break
+
+        if not title:  # layout changed; keep whatever text we can see
+            texts = list(dict.fromkeys(t for t in (a.get_text(" ", strip=True) for a in links) if t))
+            title = texts[0] if texts else ""
+            details = " | ".join(texts[1:])
+
         jobs.append(
             {
                 "job_id": job_id,
-                "title": parts[0] if parts else "",
-                "details": " | ".join(parts[1:]),
+                "title": title,
+                "details": details,
                 "url": f"https://www.linkedin.com/jobs/view/{job_id}/",
             }
         )
     return jobs
-
 
 def fetch_alert_emails(days: int):
     """Yield (subject, date, html) for each email under the label in the last `days` days."""
