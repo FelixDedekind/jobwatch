@@ -15,3 +15,9 @@ wheels/
 # Local data and scratch files
 *.db
 sample_alert.html
+
+# Personal data - never commit (repo is public)
+profile.md
+ratings.csv
+model_comparison.csv
+*.eml
