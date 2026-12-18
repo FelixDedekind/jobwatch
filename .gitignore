@@ -23,4 +23,4 @@ model_comparison.csv
 *.eml
 
 # Pulled job data and labels (not ours to redistribute; labels are personal)
-LoRA/data/
+data/
