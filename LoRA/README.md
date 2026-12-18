@@ -32,6 +32,14 @@ DB_PATH=LoRA/data/jobs_raw.db uv run rate_jobs.py    # your own 0-10 label, in m
 DB_PATH=LoRA/data/jobs_raw.db uv run score_jobs.py   # a local LLM's score, in score
 ```
 
+Jobs are offered in random order, because the table is in API order, which
+clusters by city and company: labelling from the top gives a run of postings from
+one city. Use `--in-order` for the old behaviour.
+
+Enter `-1` for a posting that has been taken down. It is stored so the job is not
+offered again, and excluded from the agreement statistics in `compare_models.py`,
+which counts only labels of 0 or more.
+
 Hand-labelling all of them is not the point; a few hundred teacher labels from a
 larger local model, with a hand-checked subset to measure the teacher against, is
 the usual shape for this.
@@ -46,7 +54,7 @@ the usual shape for this.
 | `description` | Full posting text, HTML stripped |
 | `tags`, `job_types` | JSON lists as returned by the API |
 | `url`, `posted_at`, `first_seen` | Provenance |
-| `my_score` | Your label, 0-10 |
+| `my_score` | Your label, 0-10; `-1` = posting removed |
 | `score` | A model's score, for comparison against `my_score` |
 
 ## Notes

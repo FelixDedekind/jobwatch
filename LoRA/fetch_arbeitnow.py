@@ -55,7 +55,7 @@ def init_db(path: str) -> sqlite3.Connection:
                job_types   TEXT,               -- JSON list
                posted_at   TEXT,
                first_seen  TEXT DEFAULT CURRENT_TIMESTAMP,
-               my_score    INTEGER,            -- your label, 0-10 (rate_jobs.py)
+               my_score    INTEGER,            -- your label 0-10, or -1 = posting removed
                score       INTEGER,            -- a model's score (score_jobs.py)
                notified    INTEGER DEFAULT 0
            )"""
@@ -113,12 +113,14 @@ def stats(con: sqlite3.Connection) -> None:
     if not n:
         print("Database is empty.")
         return
-    labelled = con.execute("SELECT COUNT(*) FROM jobs WHERE my_score IS NOT NULL").fetchone()[0]
+    labelled = con.execute("SELECT COUNT(*) FROM jobs WHERE my_score >= 0").fetchone()[0]
+    removed = con.execute("SELECT COUNT(*) FROM jobs WHERE my_score = -1").fetchone()[0]
     scored = con.execute("SELECT COUNT(*) FROM jobs WHERE score IS NOT NULL").fetchone()[0]
     remote = con.execute("SELECT COUNT(*) FROM jobs WHERE remote = 1").fetchone()[0]
     chars = con.execute("SELECT AVG(LENGTH(description)) FROM jobs").fetchone()[0] or 0
     print(f"  jobs stored        {n}")
     print(f"  hand-labelled      {labelled}")
+    print(f"  marked removed     {removed}")
     print(f"  model-scored       {scored}")
     print(f"  remote             {remote}")
     print(f"  mean description   {chars:.0f} chars")

@@ -126,14 +126,19 @@ def report(con: sqlite3.Connection) -> None:
         print("No model scores yet. Run with --run first.")
         return
 
+    # my_score = -1 means the posting was taken down, not a rating of -1, so it
+    # must not enter the agreement statistics.
     mine = {r[0]: r[1] for r in con.execute(
-        "SELECT job_id, my_score FROM jobs WHERE my_score IS NOT NULL")}
+        "SELECT job_id, my_score FROM jobs WHERE my_score IS NOT NULL AND my_score >= 0")}
+    removed = con.execute(
+        "SELECT COUNT(*) FROM jobs WHERE my_score = -1").fetchone()[0]
     scores = {m: {r[0]: r[1] for r in con.execute(
         "SELECT job_id, score FROM model_scores WHERE model=?", (m,))} for m in models}
     secs = {m: [r[0] for r in con.execute(
         "SELECT seconds FROM model_scores WHERE model=?", (m,))] for m in models}
 
-    print(f"Jobs rated by me: {len(mine)}\n")
+    print(f"Jobs rated by me: {len(mine)}"
+          + (f"  (plus {removed} marked as removed, excluded)" if removed else "") + "\n")
     print(f"{'model':<24} {'n':>3} {'mean':>5} {'s/job':>6} | {'vs me: n':>8} {'MAE':>5} "
           f"{'bias':>5} {'rho':>6} {'exact':>6} {'<=1':>5} {'verdict':>7}")
     print("-" * 104)

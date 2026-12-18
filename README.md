@@ -19,7 +19,7 @@ rate_jobs.py  ->  my own 0-10 ratings  ->  compare_models.py  ->  agreement repo
 | `fetch_linkedin_alerts.py` | Reads alert emails under a Gmail label, parses out job id, title and company/location, stores new ones. Deduplicates on the LinkedIn job id. |
 | `score_jobs.py` | Scores unscored jobs 0-10 against `profile.md` with a local model, with a short reason and red flags. |
 | `notify_jobs.py` | Sends one desktop notification per job at or above a score threshold, once each. |
-| `rate_jobs.py` | Lets you score the same jobs yourself, with the model's score hidden, as ground truth. |
+| `rate_jobs.py` | Lets you score the same jobs yourself, with the model's score hidden, as ground truth. Random order; `-1` marks a removed posting. |
 | `compare_models.py` | Scores every job with several local models and reports how they agree with each other and with your own ratings. |
 
 ## Setup on a new machine
@@ -100,7 +100,7 @@ that, rate the jobs yourself first (the model's score is hidden while you rate,
 so it does not anchor you), then run the comparison:
 
 ```sh
-uv run rate_jobs.py                 # 0-10 per job, [s]kip, [q]uit
+uv run rate_jobs.py                 # 0-10 per job, -1 if removed, [s]kip, [q]uit
 uv run compare_models.py --run      # score every job with each model
 uv run compare_models.py            # print the report
 uv run compare_models.py --export model_comparison.csv
